@@ -580,3 +580,273 @@ timestamp,original_file,viewer,fuzz_type,payload_offset_attempted,trigger_offset
 1783884473.4007607,sample_109.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_6.17.0_1026_nvidia_aarch64_with_glibc2.39,,,1,1.0
 1783884489.5615149,sample_109.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_6.17.0_1026_nvidia_aarch64_with_glibc2.39,,,1,0.95
 1783884493.3698924,sample_109.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_6.17.0_1026_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096374.7973664,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096374.8237402,infect_test.png,png_consumer,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096377.9452288,infect_test.png,png_consumer,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096380.9933805,infect_test.png,png_consumer,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096384.0410273,infect_test.png,png_consumer,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096387.0965765,infect_test.png,png_consumer,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096390.1251862,infect_test.png,png_consumer,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096393.1882017,infect_test.png,png_consumer,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096400.0636482,infect_test.png,png_consumer,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096403.8677258,infect_test.png,png_consumer,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096404.0235436,infect_test.png,PIL,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.0230124,infect_test.png,PIL,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.1202753,infect_test.png,PIL,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.1841476,infect_test.png,PIL,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.3553982,infect_test.png,PIL,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.3693411,infect_test.png,PIL,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.3240275,infect_test.png,PIL,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096403.9648297,infect_test.png,eog,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096403.9815233,infect_test.png,firefox,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.023332,infect_test.png,eog,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.0939884,infect_test.png,eog,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.1549556,infect_test.png,eog,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.2746685,infect_test.png,eog,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.2777615,infect_test.png,eog,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096404.2430165,infect_test.png,firefox,aggressive_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096404.2964408,infect_test.png,firefox,generic_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096404.3869388,infect_test.png,firefox,optimization_bypass,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096403.9595966,infect_test.png,eog,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096418.072279,infect_test.png,eog,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096422.2082212,infect_test.png,eog,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096404.0902116,infect_test.png,firefox,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096420.6361108,infect_test.png,firefox,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096424.382802,infect_test.png,firefox,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096404.3868845,infect_test.png,firefox,uaf,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096421.167577,infect_test.png,firefox,uaf_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096425.384199,infect_test.png,firefox,uaf_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096404.374797,infect_test.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096421.4429748,infect_test.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096425.461689,infect_test.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096433.2365842,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096439.9642427,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096445.0330958,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096450.2157214,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096457.0684345,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096462.0580475,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096467.2608428,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096472.2080896,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096477.3587298,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096482.1656394,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096488.190864,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096510.4071448,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096518.6542654,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096806.7404792,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096806.7669911,infect_test.png,png_consumer,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096809.8779325,infect_test.png,png_consumer,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096812.925941,infect_test.png,png_consumer,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096815.9739797,infect_test.png,png_consumer,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096819.0262637,infect_test.png,png_consumer,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096822.0726464,infect_test.png,png_consumer,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096825.1217322,infect_test.png,png_consumer,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096831.955171,infect_test.png,png_consumer,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096835.7719586,infect_test.png,png_consumer,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096835.931824,infect_test.png,PIL,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096835.9354491,infect_test.png,PIL,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.0462239,infect_test.png,PIL,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.0435898,infect_test.png,PIL,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.2977195,infect_test.png,PIL,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.2728386,infect_test.png,PIL,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.3061676,infect_test.png,PIL,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096835.8770592,infect_test.png,eog,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.02729,infect_test.png,eog,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096835.9166396,infect_test.png,firefox,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.0139315,infect_test.png,eog,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.0584931,infect_test.png,eog,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.1989343,infect_test.png,eog,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.1971803,infect_test.png,eog,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797096836.1868389,infect_test.png,firefox,generic_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096836.2656755,infect_test.png,firefox,aggressive_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096836.3064606,infect_test.png,firefox,optimization_bypass,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096835.847525,infect_test.png,eog,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096850.154623,infect_test.png,eog,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096854.5693944,infect_test.png,eog,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096835.9353602,infect_test.png,firefox,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096851.198158,infect_test.png,firefox,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096855.2794075,infect_test.png,firefox,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096836.307357,infect_test.png,firefox,uaf,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096853.7702584,infect_test.png,firefox,uaf_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096857.810254,infect_test.png,firefox,uaf_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096836.2901423,infect_test.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096853.7964582,infect_test.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096857.8715749,infect_test.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797096871.2330155,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096883.154051,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797096888.4940705,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097251.114304,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097259.2986133,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097294.2956898,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097294.3340735,infect_test.png,png_consumer,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097297.4466307,infect_test.png,png_consumer,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097300.5034518,infect_test.png,png_consumer,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097303.546884,infect_test.png,png_consumer,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097306.603337,infect_test.png,png_consumer,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097309.6509612,infect_test.png,png_consumer,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097312.7123768,infect_test.png,png_consumer,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097319.5833328,infect_test.png,png_consumer,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097323.3708215,infect_test.png,png_consumer,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097323.4916599,infect_test.png,PIL,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.5067973,infect_test.png,PIL,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.6393921,infect_test.png,PIL,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.6143382,infect_test.png,PIL,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.9002411,infect_test.png,PIL,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.9084733,infect_test.png,PIL,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.8833039,infect_test.png,PIL,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.4209557,infect_test.png,eog,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.5929873,infect_test.png,eog,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.504733,infect_test.png,firefox,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.606707,infect_test.png,eog,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.7204413,infect_test.png,eog,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.9071157,infect_test.png,eog,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.9086144,infect_test.png,eog,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797097323.7608387,infect_test.png,firefox,generic_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097323.8334246,infect_test.png,firefox,aggressive_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097323.9258506,infect_test.png,firefox,optimization_bypass,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097323.4106994,infect_test.png,eog,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097338.1233125,infect_test.png,eog,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097342.4183726,infect_test.png,eog,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097323.4915278,infect_test.png,firefox,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097338.3693104,infect_test.png,firefox,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097342.536328,infect_test.png,firefox,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097323.9250941,infect_test.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097341.3682482,infect_test.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097345.4154751,infect_test.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097323.9263787,infect_test.png,firefox,uaf,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097341.2269127,infect_test.png,firefox,uaf_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097345.5278945,infect_test.png,firefox,uaf_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797097357.8002732,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097365.5311873,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097371.7516685,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097377.7648242,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097383.1315074,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097388.8203335,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097393.4112606,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097398.1811023,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097402.6253402,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097407.2453372,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097411.9361343,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097416.463055,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097420.9422672,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097425.692177,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097430.299457,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097434.7782753,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097439.3168457,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097443.8953438,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097448.454506,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097452.9759665,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097457.4578702,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097461.9279344,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097466.284832,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097470.7186701,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097475.1919014,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097479.622047,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097484.2925265,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097488.9900737,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097493.4162323,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097497.8563006,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097502.3397803,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097506.735513,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097511.121353,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097515.6382055,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097519.9190075,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097524.3317993,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097528.7601533,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097533.2885683,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097537.8694618,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097542.4710748,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097546.8265417,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097551.4818754,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797097556.0040486,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100429.3249419,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100435.5305755,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100441.9236236,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100448.133488,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100456.8471074,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100463.3064017,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100671.5023048,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100671.528948,infect_test.png,png_consumer,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100674.626232,infect_test.png,png_consumer,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100677.6733606,infect_test.png,png_consumer,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100680.724682,infect_test.png,png_consumer,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100683.7693787,infect_test.png,png_consumer,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100686.8104982,infect_test.png,png_consumer,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100689.859692,infect_test.png,png_consumer,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100696.6896825,infect_test.png,png_consumer,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100700.50852,infect_test.png,png_consumer,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100700.6169572,infect_test.png,PIL,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.635085,infect_test.png,PIL,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.7767074,infect_test.png,PIL,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.7785575,infect_test.png,PIL,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.053419,infect_test.png,PIL,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.0433936,infect_test.png,PIL,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.0432932,infect_test.png,PIL,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.5666592,infect_test.png,eog,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.762793,infect_test.png,eog,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.778682,infect_test.png,eog,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.5987709,infect_test.png,firefox,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100700.968476,infect_test.png,eog,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.034531,infect_test.png,eog,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.0625277,infect_test.png,eog,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797100701.0347908,infect_test.png,firefox,aggressive_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100701.0788364,infect_test.png,firefox,optimization_bypass,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100700.9231062,infect_test.png,firefox,generic_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100700.5521271,infect_test.png,eog,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100714.5452478,infect_test.png,eog,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100718.6838446,infect_test.png,eog,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100700.6395805,infect_test.png,firefox,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100715.7892723,infect_test.png,firefox,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100719.5672998,infect_test.png,firefox,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100701.078384,infect_test.png,firefox,uaf,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100717.8873396,infect_test.png,firefox,uaf_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100721.9302886,infect_test.png,firefox,uaf_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100701.0510435,infect_test.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797100717.7945342,infect_test.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797100722.0092251,infect_test.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117312.2457106,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117376.0026603,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117408.5696685,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117408.5959375,infect_test.png,png_consumer,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117411.68108,infect_test.png,png_consumer,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117414.7280126,infect_test.png,png_consumer,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117417.7702456,infect_test.png,png_consumer,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117420.8166702,infect_test.png,png_consumer,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117423.8519316,infect_test.png,png_consumer,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117426.9145744,infect_test.png,png_consumer,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117433.773095,infect_test.png,png_consumer,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117437.5875266,infect_test.png,png_consumer,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117437.7634828,infect_test.png,PIL,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.7176619,infect_test.png,PIL,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.8208752,infect_test.png,PIL,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.8209279,infect_test.png,PIL,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.1094131,infect_test.png,PIL,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.0952919,infect_test.png,PIL,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.069614,infect_test.png,PIL,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.6687665,infect_test.png,eog,double_free,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.7149155,infect_test.png,firefox,metadata_trigger,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.80167,infect_test.png,eog,generic_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.8323317,infect_test.png,eog,aggressive_viewer,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.017196,infect_test.png,eog,optimization_bypass,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.0650544,infect_test.png,eog,uaf,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117438.0738037,infect_test.png,eog,overflow,0,0,FAILED,not triggered,0,False,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,0,0.1
+1797117437.9488583,infect_test.png,firefox,aggressive_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117438.0576348,infect_test.png,firefox,generic_viewer,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117438.1202497,infect_test.png,firefox,optimization_bypass,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117437.6618392,infect_test.png,eog,metadata_trigger,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117451.8858838,infect_test.png,eog,metadata_trigger_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117456.2919142,infect_test.png,eog,metadata_trigger_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117437.7530444,infect_test.png,firefox,double_free,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117452.863865,infect_test.png,firefox,double_free_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117457.0388823,infect_test.png,firefox,double_free_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117438.1196144,infect_test.png,firefox,overflow,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117455.4963653,infect_test.png,firefox,overflow_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117459.574598,infect_test.png,firefox,overflow_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117438.1196935,infect_test.png,firefox,uaf,0,0,SUCCESS,payload executed,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117455.4756353,infect_test.png,firefox,uaf_VOP,0,0,SUCCESS_VOP,VOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117459.6008775,infect_test.png,firefox,uaf_DOP,0,0,SUCCESS_DOP,DOP bypass successful,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,0.95
+1797117466.9650965,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117474.5898361,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117481.3269806,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117488.4544525,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117522.823596,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0
+1797117928.3893216,,png_consumer,overflow_sanity,0,0,SANITY_CHECK_PASSED,Base png_consumer overflow reverse-shell sanity check,0,True,linux_7.0.0_1019_nvidia_aarch64_with_glibc2.39,,,1,1.0

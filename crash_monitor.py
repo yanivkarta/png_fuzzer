@@ -270,10 +270,14 @@ def _drop_root_privileges_if_needed():
     except Exception as e:
         logger.warning(f"Unable to drop root privileges: {e}")
 
+#global for request sudo : 
+
+re_sudo = False
+
 
 def request_sudo_if_needed() -> bool:
     """Requests sudo once at startup for privileged crash analysis access."""
-    global _CRASH_ANALYSIS_INITIALIZED, _CRASH_ANALYSIS_ENABLED
+    global _CRASH_ANALYSIS_INITIALIZED, _CRASH_ANALYSIS_ENABLED,re_sudo
 
     if _CRASH_ANALYSIS_INITIALIZED:
         return _CRASH_ANALYSIS_ENABLED
@@ -303,7 +307,11 @@ def request_sudo_if_needed() -> bool:
         return False
     
     #initialize the flag to prevent multiple prompts 
-    allow = input("Grant sudo access for crash analysis? (y/N): ").strip().lower()
+    if re_sudo=='y' or re_sudo=='yes' or re_sudo==True:
+        allow='y'
+    else:
+        allow = input("Grant sudo access for crash analysis? (y/N): ").strip().lower()
+    
     if allow not in ('y', 'yes'):
         logger.warning("Crash analysis access denied. Crash detection will be limited.")
         _CRASH_ANALYSIS_INITIALIZED = True

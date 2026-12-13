@@ -5351,7 +5351,12 @@ def main():
     parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs for the ML model.") # New argument
     parser.add_argument("--explain_lime", action="store_true", help="Generate LIME explanations after training the ML model.") # New argument
     args = parser.parse_args()
-    
+
+    #if fuzzer_worker - set respawn to true and set the _re_sudo flag to true, so that the worker can request sudo without user prompt, since the fuzzer may need to raise RLIMIT_NOFILE and setuid/setgid to root for certain operations. This is especially important for intelligent/advisor modes that may require elevated privileges for certain fuzzing operations. 
+    if args._fuzzer_worker:
+        global _re_sudo
+        _re_sudo ='y'
+
     # Ensure only one of --legacy or --intelligent is active
     if args.legacy and args.intelligent:
         parser.error("Cannot use --legacy and --intelligent simultaneously. Choose one or neither.")
@@ -5525,6 +5530,14 @@ if __name__ == "__main__":
             os.makedirs(old_dir, exist_ok=True)
             shutil.move(file_path, os.path.join(old_dir, filename))
             
+    #check worker in options to see if the process is respawned, avoid calling user input by turning the global flag on the crash_monitor.py to allow sudo without user prompt, since the fuzzer may need to raise RLIMIT_NOFILE and setuid/setgid to root for certain operations. This is especially important for intelligent/advisor modes that may require elevated privileges for certain fuzzing operations. 
+
+    respawned = os.environ.get("FUZZER_RESPAWNED", "0") == "1" 
+    if respawned:
+        logger.info("Fuzzer respawned; skipping sudo prompt to avoid blocking in non-interactive mode.")
+        global _re_sudo # = True 
+        _re_sudo = 'y'
+    
     request_sudo_if_needed()
     try:
         import resource
@@ -5535,12 +5548,15 @@ if __name__ == "__main__":
         
         previousuid = os.getuid()
         previousgid = os.getgid()
-        os.setgid(0, 0)
-        os.setuid(0, 0)
+        os.setgid(0)
+        os.setuid(0)
 
 
         
         new_soft = hard*2# min(hard, -1  )
+        #fix setrlimit to raise soft limit to hard limit, or to a sensible max if hard < 4096 
+        #DEBUG:__main__:Could not raise RLIMIT_NOFILE: posix.setgid() takes exactly one argument (2 given)
+
         resource.setrlimit(resource.RLIMIT_NOFILE, (new_soft, hard*4))
         logger.debug(f"Set RLIMIT_NOFILE to {new_soft}/{hard}")
     except Exception as exc:
