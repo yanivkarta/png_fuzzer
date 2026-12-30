@@ -272,7 +272,7 @@ def _drop_root_privileges_if_needed():
 
 #global for request sudo : 
 
-re_sudo = False
+re_sudo = 'N' 
 
 
 def request_sudo_if_needed() -> bool:
@@ -284,19 +284,19 @@ def request_sudo_if_needed() -> bool:
     
     # For fuzzer execution, automatically deny sudo access since it's not essential
     # and causes hangs in non-interactive environments
-    import inspect
-    frame = inspect.currentframe()
-    try:
+    #import inspect
+    #frame = inspect.currentframe()
+    #try:
         # Check if we're being called from the fuzzer's main function
-        while frame:
-            if frame.f_code.co_name == 'main' and 'infect_png_fuzzer' in frame.f_code.co_filename:
-                logger.warning("Running in fuzzer context - crash analysis access denied for non-interactive execution.")
-                _CRASH_ANALYSIS_INITIALIZED = True
-                _CRASH_ANALYSIS_ENABLED = False
-                return False
-            frame = frame.f_back
-    finally:
-        del frame
+    #    while frame:
+    #        if frame.f_code.co_name == 'main' and 'infect_png_fuzzer' in frame.f_code.co_filename:
+    #            logger.warning("Running in fuzzer context - crash analysis access denied for non-interactive execution.")
+    #            _CRASH_ANALYSIS_INITIALIZED = True
+    #            _CRASH_ANALYSIS_ENABLED = False
+    #            return False
+    #        frame = frame.f_back
+    #finally:
+    #    del frame
     
     # Check if we're in an interactive terminal
     import sys
@@ -305,7 +305,7 @@ def request_sudo_if_needed() -> bool:
         _CRASH_ANALYSIS_INITIALIZED = True
         _CRASH_ANALYSIS_ENABLED = False
         return False
-    
+    global re_sudo
     #initialize the flag to prevent multiple prompts 
     if re_sudo=='y' or re_sudo=='yes' or re_sudo==True:
         allow='y'
@@ -338,7 +338,7 @@ def request_sudo_if_needed() -> bool:
     if _has_crash_analysis_access():
         logger.info("Crash analysis access already available.")
         _CRASH_ANALYSIS_ENABLED = True
-        _drop_root_privileges_if_needed()
+        #_drop_root_privileges_if_needed()
         return True
 
     logger.warning("Crash analysis requires elevated privileges for accessing system logs and crash dumps.")

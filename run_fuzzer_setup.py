@@ -15,9 +15,18 @@ from ml_fuzzer_model import (
     VAEGAN, train_vaegan, FuzzingDataset, FuzzingSample, collect_address_features,
     get_system_features, _sample_cpu_gpu_registers, ADDRESS_OFFSET_SCALE
 )
+from ml_fuzzer_model import (
+    save_torch_model_with_metadata,
+    collect_address_samples_from_viewer_elves,
+    ADDRESS_FUZZ_TYPES,
+    ADDRESS_CHAIN_TYPES,
+    resolve_training_device,
+)
 from data_processor import resolve_viewer_path, _extract_elf_features, ELF_FEATURE_VECTOR_SIZE, load_and_process_data
 import psutil
 import logging
+import json
+import re
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -407,7 +416,7 @@ def check_and_train_vaegan_model(data_dirs: list, epochs: int = 10) -> bool:
             max_payload_offset=max_payload_offset,
             max_trigger_offset=max_trigger_offset
         )
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        device = str(resolve_training_device())
         logger.info(f"Using device: {device}")
         
         writer = SummaryWriter("runs/vaegan_training")
@@ -430,7 +439,20 @@ def check_and_train_vaegan_model(data_dirs: list, epochs: int = 10) -> bool:
         
         logger.info(f"VAEGAN training completed with final loss: {loss:.4f}")
         
-        torch.save(vaegan.state_dict(), model_path)
+        save_torch_model_with_metadata(
+            model_path,
+            vaegan,
+            {
+                "model_type": "VAEGAN",
+                "input_dim": dataset.input_dim,
+                "latent_dim": 64,
+                "output_dim": dataset.output_dim,
+                "fuzz_types": fuzz_types,
+                "chain_types": chain_types,
+                "max_payload_offset": max_payload_offset,
+                "max_trigger_offset": max_trigger_offset,
+            },
+        )
         logger.info(f"VAEGAN model saved to {model_path}")
         writer.close()
         return True
@@ -439,6 +461,155 @@ def check_and_train_vaegan_model(data_dirs: list, epochs: int = 10) -> bool:
         import traceback
         logger.debug(traceback.format_exc())
         return False
+
+
+def _infer_debug_viewer(debug_path: str, debug_data: dict,
+                        viewer_names: List[str]) -> str:
+    parent = os.path.basename(os.path.dirname(debug_path))
+    if parent in viewer_names:
+        return parent
+
+    filename = os.path.basename(debug_path)
+    for viewer_name in viewer_names:
+        if f".{viewer_name}." in filename:
+            return viewer_name
+    if "png_consumer_overflow_sanity" in filename:
+        return "png_consumer"
+
+    file_value = str(debug_data.get("file", ""))
+    for viewer_name in viewer_names:
+        if f".{viewer_name}." in file_value:
+            return viewer_name
+    return ""
+
+
+def _parse_debug_address(value) -> int:
+    try:
+        return int(str(value), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _collect_address_samples_from_debug_files(data_dirs: List[str],
+                                              viewer_names: List[str],
+                                              gadget_names: List[str],
+                                              static_samples: List[AddressSample]) -> List[AddressSample]:
+    """Use past .debug leaked addresses as real combination-associated labels."""
+    static_fallbacks = {}
+    for sample in static_samples:
+        if sample.viewer_name and sample.viewer_name not in static_fallbacks:
+            static_fallbacks[sample.viewer_name] = sample.addresses
+
+    debug_paths = []
+    for data_dir in data_dirs:
+        if os.path.isdir(data_dir):
+            debug_paths.extend(
+                os.path.join(root, filename)
+                for root, _, filenames in os.walk(data_dir)
+                for filename in filenames
+                if filename.endswith(".debug")
+            )
+        elif data_dir.endswith(".debug") and os.path.isfile(data_dir):
+            debug_paths.append(data_dir)
+
+    samples = []
+    address_keys = {
+        "pop_x0_x1_ret": ("pop_x0_x1_ret", "gadget_pop_x0_x1_ret"),
+        "ldr_x0_x1_br_x0": ("gadget_ldr_x0_x1_br_x0", "ldr_x0_x1_br_x0"),
+        "vop_ldr_str_q0": ("gadget_vop_ldr_str_q0", "vop_ldr_str_q0"),
+    }
+    for debug_path in sorted(set(debug_paths)):
+        try:
+            with open(debug_path, "r", encoding="utf-8") as handle:
+                debug_data = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("Unable to parse debug address file '%s': %s", debug_path, exc)
+            continue
+
+        viewer_name = _infer_debug_viewer(debug_path, debug_data, viewer_names)
+        if not viewer_name:
+            continue
+        viewer_path = resolve_viewer_path(viewer_name)
+        if not viewer_path:
+            continue
+
+        leaked = debug_data.get("leaked_addresses", {})
+        if not isinstance(leaked, dict):
+            continue
+        real_addresses = {}
+        for gadget_name, keys in address_keys.items():
+            for key in keys:
+                address = _parse_debug_address(leaked.get(key))
+                if address > 0:
+                    real_addresses[gadget_name] = address
+                    break
+        if not real_addresses:
+            continue
+
+        fallback = static_fallbacks.get(viewer_name)
+        if not fallback or len(fallback) < len(gadget_names):
+            continue
+        addresses = [
+            real_addresses.get(gadget_name, fallback[index])
+            for index, gadget_name in enumerate(gadget_names)
+        ]
+
+        elf_features = _extract_elf_features(viewer_path)
+        dynamic_features = (
+            get_system_features()
+            + _sample_cpu_gpu_registers()
+            + [0.0] * 6
+        )
+        viewer_one_hot = [
+            1.0 if viewer == viewer_name else 0.0
+            for viewer in viewer_names
+        ]
+        alignment = debug_data.get("trigger_alignment", {})
+        payload_offset = int(alignment.get("payload_offset", 0) or 0)
+        trigger_offset = int(alignment.get("trigger_offset", 0) or 0)
+        payload_offset = max(0, payload_offset)
+        trigger_offset = max(0, trigger_offset)
+        instrumentation_loaded = float(
+            debug_data.get("instrumentation_validation", {}).get("valid", False)
+        )
+        fuzz_type = str(debug_data.get("fuzz_type", "")).strip()
+        chain_type = str(debug_data.get("chain_type", "")).strip().upper()
+        features = (
+            dynamic_features
+            + elf_features
+            + viewer_one_hot
+            + [
+                min(1.0, payload_offset / 16384.0),
+                min(1.0, trigger_offset / 16384.0),
+                instrumentation_loaded,
+            ]
+            + [
+                1.0 if fuzz_type == value else 0.0
+                for value in ADDRESS_FUZZ_TYPES
+            ]
+            + [
+                1.0 if chain_type == value else 0.0
+                for value in ADDRESS_CHAIN_TYPES
+            ]
+        )
+        samples.append(AddressSample(
+            features=features,
+            addresses=addresses,
+            static_elf_features=elf_features,
+            dynamic_features=dynamic_features,
+            viewer_name=viewer_name,
+            fuzz_type=fuzz_type,
+            chain_type=chain_type,
+            payload_offset=payload_offset,
+            trigger_offset=trigger_offset,
+            instrumentation_loaded=instrumentation_loaded,
+        ))
+
+    logger.info(
+        "Collected %d real AddressOracle samples from past .debug files",
+        len(samples)
+    )
+    return samples
 
 
 def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional[List[str]] = None) -> bool:
@@ -459,10 +630,11 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
     if data_dirs is None:
         data_dirs = [
             "fuzz_results_single",
+            "samples/fuzz_results_single",
             "old_test_data_dir"
         ]
 
-    viewer_names = ["eog", "firefox", "png_consumer", "python3"]
+    viewer_names = ["eog", "firefox", "png_consumer", "PIL"]
     try:
         existed_dirs = [d for d in data_dirs if os.path.exists(d)]
         if existed_dirs:
@@ -477,9 +649,13 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
                             for row in reader:
                                 viewer = str(row.get('viewer', '')).strip()
                                 if viewer:
-                                    discovered_viewers.add(viewer)
+                                    discovered_viewers.add(
+                                        "PIL" if viewer in ("PIL", "python3", "python")
+                                        else viewer
+                                    )
                     except Exception as e:
                         logger.warning(f"Could not read viewer names from {csv_file}: {e}")
+            discovered_viewers.intersection_update(viewer_names)
             if discovered_viewers:
                 # Merge discovered viewers with defaults to ensure minimum batch size
                 viewer_names = sorted(list(set(viewer_names + list(discovered_viewers))))
@@ -503,19 +679,25 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
     ]
 
     try:
-        address_samples: List[AddressSample] = _build_address_oracle_samples_from_history(existed_dirs, viewer_names, len(gadget_names))
-        logger.info(f"Loaded {len(address_samples)} historical AddressOracle samples")
+        address_samples = collect_address_samples_from_viewer_elves(
+            viewer_names, len(gadget_names)
+        )
+        logger.info(
+            "Collected %d real AddressOracle samples from viewer ELF/dependency modules",
+            len(address_samples)
+        )
 
-        if len(address_samples) < 20:
-            live_samples = _build_address_oracle_live_samples(viewer_names, image_paths, len(gadget_names), max_samples=40)
-            address_samples.extend(live_samples)
-            logger.info(f"Bootstrapped {len(live_samples)} live AddressOracle samples from viewer executions")
-
-        if len(address_samples) < 40:
-            needed = 40 - len(address_samples)
-            synthetic_samples = _build_address_oracle_synthetic_fallback_samples(viewer_names, len(gadget_names), needed)
-            address_samples.extend(synthetic_samples)
-            logger.info(f"Added {len(synthetic_samples)} synthetic AddressOracle samples with matching feature dimensions")
+        debug_samples = _collect_address_samples_from_debug_files(
+            existed_dirs,
+            viewer_names,
+            gadget_names,
+            address_samples,
+        )
+        address_samples.extend(debug_samples)
+        logger.info(
+            "Added %d real AddressOracle samples from past .debug files",
+            len(debug_samples)
+        )
 
         if not address_samples:
             logger.warning("No AddressOracle samples could be built. Aborting training.")
@@ -537,7 +719,7 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
 
         address_dataset = AddressDataset(address_samples)
         oracle = AddressOracle(address_dataset.input_dim, address_dataset.output_dim)
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        device = str(resolve_training_device())
         logger.info(f"Using device: {device}")
 
         writer = SummaryWriter("runs/address_oracle_training")
@@ -545,7 +727,15 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
         logger.info(f"AddressOracle trained with accuracy: {accuracy:.4f}")
 
         if accuracy > 0.50:  # Lowered threshold: exp(-5*0.1)≈0.607 means MAE<0.1 is good
-            torch.save(oracle.state_dict(), model_path)
+            save_torch_model_with_metadata(
+                model_path,
+                oracle,
+                {
+                    "model_type": "AddressOracle",
+                    "input_dim": address_dataset.input_dim,
+                    "output_dim": address_dataset.output_dim,
+                },
+            )
             logger.info(f"AddressOracle model saved to {model_path}")
             writer.close()
             return True
@@ -588,7 +778,7 @@ if __name__ == "__main__":
     # Check/train VAEGAN model (needed for intelligent suggestions)
     # Use real data from fuzz_results_single, increased to 100 epochs for proper training
     vaegan_available = check_and_train_vaegan_model(
-        data_dirs=["fuzz_results_single"],  # Use only real data, not dummy test data
+        data_dirs=["samples/fuzz_results_single"],  # Use only real data, not dummy test data
         epochs=1000  # Increased epochs for intelligent/advisor mode training
     )
     if vaegan_available:

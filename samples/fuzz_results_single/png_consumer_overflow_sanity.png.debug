@@ -2,18 +2,27 @@
   "file": "png_consumer_overflow_sanity.png",
   "fuzz_type": "overflow",
   "chain_type": "ROP",
-  "unique_id": "png_consumer_sanity_1797117928",
+  "unique_id": "png_consumer_sanity_1798669522",
   "attack_chain": [],
   "leaked_addresses": {},
   "chunk_injection_strategy": "animation_iend",
   "instrumentation_validation": {
     "valid": true,
     "issues": [],
-    "warnings": [],
-    "embeddings": {},
+    "warnings": [
+      "Multiple FITNESS_OK markers found (2), expected during heap spray - keeping last occurrence only"
+    ],
+    "embeddings": {
+      "ROP chain": 1364029,
+      "JOP chain": 1364105,
+      "VOP chain": 1364173,
+      "DOP chain": 1364297
+    },
     "missing_triggers": [],
     "payload_integrity": true,
-    "doubtful_fitness_markers": []
+    "doubtful_fitness_markers": [
+      1364685
+    ]
   },
   "trigger_alignment": {
     "aligned": false,

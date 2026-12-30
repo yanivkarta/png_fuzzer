@@ -1,4 +1,7 @@
 import os
+import json
+import subprocess
+import re
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -10,6 +13,11 @@ from pathlib import Path
 import numpy as np
 
 ADDRESS_OFFSET_SCALE = 0x10000
+ADDRESS_FUZZ_TYPES = [
+    "optimization_bypass", "uaf", "overflow", "metadata_trigger",
+    "generic_viewer", "aggressive_viewer", "double_free", "vop",
+]
+ADDRESS_CHAIN_TYPES = ["ROP", "JOP", "DOP", "VOP"]
 
 #for mutual information based feature selection in the future
 from sklearn.feature_selection import mutual_info_regression, SelectKBest 
@@ -18,6 +26,78 @@ from sklearn.feature_selection import mutual_info_regression, SelectKBest
 import logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
+
+
+def resolve_training_device() -> torch.device:
+    """Prefer CUDA, then MPS, then CPU."""
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def _model_metadata_path(model_path: str) -> str:
+    root, _ = os.path.splitext(model_path)
+    return root + ".json"
+
+
+def save_torch_model_with_metadata(model_path: str, model: torch.nn.Module,
+                                   meta_parameters: Dict) -> None:
+    """Save model weights and a sidecar describing the model and tensor shapes."""
+    os.makedirs(os.path.dirname(os.path.abspath(model_path)), exist_ok=True)
+    torch.save(model.state_dict(), model_path)
+    metadata = {
+        "format_version": 1,
+        "meta_parameters": meta_parameters,
+        "tensor_sizes": {
+            name: list(tensor.shape)
+            for name, tensor in model.state_dict().items()
+        },
+    }
+    metadata_path = _model_metadata_path(model_path)
+    temporary_path = metadata_path + ".tmp"
+    with open(temporary_path, "w", encoding="utf-8") as handle:
+        json.dump(metadata, handle, indent=2, sort_keys=True)
+    os.replace(temporary_path, metadata_path)
+
+
+def load_torch_model_with_metadata(model_path: str, model: torch.nn.Module,
+                                   map_location=None, strict: bool = True,
+                                   expected_meta_parameters: Optional[Dict] = None):
+    """Load state dict while validating legacy/sidecar metadata when present."""
+    metadata_path = _model_metadata_path(model_path)
+    metadata = None
+    if os.path.exists(metadata_path):
+        with open(metadata_path, "r", encoding="utf-8") as handle:
+            metadata = json.load(handle)
+
+    state_dict = torch.load(model_path, map_location=map_location)
+    if isinstance(state_dict, dict) and "state_dict" in state_dict and len(state_dict) > 1:
+        state_dict = state_dict["state_dict"]
+
+    if metadata is not None:
+        saved_meta = metadata.get("meta_parameters", {})
+        if expected_meta_parameters:
+            mismatches = {
+                key: (saved_meta.get(key), value)
+                for key, value in expected_meta_parameters.items()
+                if saved_meta.get(key) != value
+            }
+            if mismatches:
+                raise ValueError(f"Model metadata mismatch for {model_path}: {mismatches}")
+
+        saved_sizes = metadata.get("tensor_sizes", {})
+        checkpoint_sizes = {
+            key: list(value.shape)
+            for key, value in state_dict.items()
+            if torch.is_tensor(value)
+        }
+        if saved_sizes and saved_sizes != checkpoint_sizes:
+            raise ValueError(f"Model tensor metadata mismatch for {model_path}")
+
+    model.load_state_dict(state_dict, strict=strict)
+    return metadata
 
 
 def get_model_dir() -> str:
@@ -201,7 +281,7 @@ class AddressDataset(Dataset):
         sample = self.samples[idx]
         input_tensor = torch.tensor(sample.features, dtype=torch.float32)
         normalized_addresses = [addr / ADDRESS_OFFSET_SCALE for addr in sample.addresses]
-        output_tensor = torch.tensor(normalized_addresses, dtype=torch.float64)
+        output_tensor = torch.tensor(normalized_addresses, dtype=torch.float32)
         return input_tensor, output_tensor
 
     @classmethod
@@ -910,7 +990,9 @@ def collect_address_features(pid: int,
                              viewers: List[str],
                              payload_offset: Optional[int] = None,
                              trigger_offset: Optional[int] = None,
-                             instrumentation_loaded: float = 0.0) -> List[float]:
+                             instrumentation_loaded: float = 0.0,
+                             fuzz_type: str = "",
+                             chain_type: str = "") -> List[float]:
     """Collect features for AddressOracle from procfs, process state, and ELF metadata."""
     try:
         process = psutil.Process(pid)
@@ -969,10 +1051,197 @@ def collect_address_features(pid: int,
         else:
             features += [0.0, 0.0, min(1.0, max(0.0, instrumentation_loaded))]
 
+        features += [
+            1.0 if fuzz_type == value else 0.0
+            for value in ADDRESS_FUZZ_TYPES
+        ]
+        features += [
+            1.0 if chain_type == value else 0.0
+            for value in ADDRESS_CHAIN_TYPES
+        ]
         return features
     except Exception as e:
         logger.warning(f"Failed to collect features for pid {pid}: {e}")
-        return get_system_features() + [0.0] * 8 + normalize_feature_vector(elf_features) + [1.0 if v == viewer_name else 0.0 for v in viewers] + [0.0, 0.0, min(1.0, max(0.0, instrumentation_loaded))]
+        features = (
+            get_system_features()
+            + [0.0] * 14
+            + normalize_feature_vector(elf_features)
+            + [1.0 if v == viewer_name else 0.0 for v in viewers]
+            + [0.0, 0.0, min(1.0, max(0.0, instrumentation_loaded))]
+        )
+        features += [
+            1.0 if fuzz_type == value else 0.0
+            for value in ADDRESS_FUZZ_TYPES
+        ]
+        features += [
+            1.0 if chain_type == value else 0.0
+            for value in ADDRESS_CHAIN_TYPES
+        ]
+        return features
+
+
+def collect_address_samples_from_viewer_elves(viewers: List[str],
+                                               address_count: int) -> List[AddressSample]:
+    """Collect real symbol addresses from each viewer ELF and recursive DT_NEEDED libraries."""
+    try:
+        from data_processor import (
+            resolve_viewer_path,
+            _extract_elf_features,
+            _needed_libraries,
+            _resolve_needed_library,
+        )
+    except ImportError as exc:
+        logger.error("Unable to import ELF collection helpers: %s", exc)
+        return []
+
+    samples = []
+    for viewer_name in viewers:
+        viewer_path = resolve_viewer_path(viewer_name)
+        if not viewer_path or not os.path.isfile(viewer_path):
+            logger.warning("Viewer ELF not found for '%s'", viewer_name)
+            continue
+
+        pending = [os.path.realpath(viewer_path)]
+        seen = set()
+        modules = []
+        while pending:
+            current = pending.pop(0)
+            if current in seen:
+                continue
+            seen.add(current)
+            modules.append(current)
+            for needed in _needed_libraries(current):
+                dependency = _resolve_needed_library(needed, current)
+                if dependency and dependency not in seen:
+                    pending.append(dependency)
+
+        for module_path in modules:
+            try:
+                output = subprocess.run(
+                    ["readelf", "-s", module_path],
+                    capture_output=True, text=True, timeout=10
+                )
+                if output.returncode != 0:
+                    continue
+
+                symbol_addresses = []
+                for line in output.stdout.splitlines():
+                    parts = line.split()
+                    if (
+                        len(parts) < 8
+                        or not parts[0].endswith(":")
+                        or parts[6] == "UND"
+                    ):
+                        continue
+                    try:
+                        address = int(parts[1], 16)
+                    except ValueError:
+                        continue
+                    if address > 0:
+                        symbol_addresses.append(address)
+
+                symbol_addresses = sorted(set(symbol_addresses))
+
+                gadget_patterns = [
+                    (r"\bldp\s+x0,\s+x1,\s+\[sp.*\]", r"\bret\b"),
+                    (r"\bldr\s+x0,\s+\[x1\]", r"\bbr\s+x0\b"),
+                    (r"\bldr\s+q0,\s+\[x1\]", r"\bstr\s+q0,\s+\[x0\]"),
+                    (r"\bpacia\s+x30\b", None),
+                    (r"\bautia\s+x30\b", None),
+                    (r"\bldraa\s+x0,\s+\[x1\]", None),
+                    (r"\tblraa\s+x0\b", None),
+                    (r"\bldr\s+d0,\s+\[x1\]", None),
+                    (r"\bstr\s+d0,\s+\[x0\]", None),
+                ]
+                gadget_addresses = []
+                try:
+                    disassembly = subprocess.run(
+                        ["objdump", "-d", module_path],
+                        capture_output=True, text=True, timeout=15
+                    )
+                    instruction_lines = []
+                    if disassembly.returncode == 0:
+                        for line in disassembly.stdout.splitlines():
+                            match = re.match(
+                                r"\s*([0-9a-fA-F]+):\s+[0-9a-fA-F]+\s+(.+)$",
+                                line
+                            )
+                            if match:
+                                instruction_lines.append(
+                                    (int(match.group(1), 16), match.group(2).strip())
+                                )
+
+                    for first_pattern, second_pattern in gadget_patterns:
+                        found = None
+                        for index, (address, instruction) in enumerate(instruction_lines):
+                            if not re.search(first_pattern, instruction, re.IGNORECASE):
+                                continue
+                            if second_pattern is None:
+                                found = address
+                                break
+                            for _, next_instruction in instruction_lines[index + 1:index + 4]:
+                                if re.search(second_pattern, next_instruction, re.IGNORECASE):
+                                    found = address
+                                    break
+                            if found is not None:
+                                break
+                        gadget_addresses.append(found)
+                except (OSError, subprocess.TimeoutExpired):
+                    gadget_addresses = [None] * address_count
+
+                if len(symbol_addresses) >= address_count:
+                    positions = np.linspace(
+                        0, len(symbol_addresses) - 1, address_count, dtype=int
+                    )
+                    fallback_addresses = [
+                        symbol_addresses[position] for position in positions
+                    ]
+                else:
+                    fallback_addresses = symbol_addresses + [0] * (
+                        address_count - len(symbol_addresses)
+                    )
+                addresses = [
+                    gadget_address if gadget_address is not None else fallback_addresses[index]
+                    for index, gadget_address in enumerate(gadget_addresses)
+                ]
+                elf_features = _extract_elf_features(
+                    module_path, include_dependencies=False
+                )
+                dynamic_features = (
+                    get_system_features()
+                    + _sample_cpu_gpu_registers()
+                    + [0.0] * 6
+                )
+                viewer_one_hot = [
+                    1.0 if viewer == viewer_name else 0.0
+                    for viewer in viewers
+                ]
+                features = (
+                    dynamic_features
+                    + elf_features
+                    + viewer_one_hot
+                    + [0.0, 0.0, 0.0]
+                    + [0.0] * len(ADDRESS_FUZZ_TYPES)
+                    + [0.0] * len(ADDRESS_CHAIN_TYPES)
+                )
+                samples.append(AddressSample(
+                    features=features,
+                    addresses=addresses,
+                    static_elf_features=elf_features,
+                    dynamic_features=dynamic_features,
+                    viewer_name=viewer_name,
+                ))
+            except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+                logger.warning(
+                    "Unable to collect AddressOracle addresses from '%s': %s",
+                    module_path, exc
+                )
+
+    logger.info(
+        "Collected %d real AddressOracle samples from viewer ELF/dependency modules",
+        len(samples)
+    )
+    return samples
 
 
 def _read_procfs_value(path: str, default: float = 0.0) -> float:
@@ -1349,8 +1618,15 @@ def train_address_oracle(model: AddressOracle, dataset: AddressDataset, epochs: 
     val_size = len(dataset) - train_size
     train_dataset, val_dataset = torch.utils.data.random_split(dataset, [train_size, val_size])
     
-    train_dataloader = DataLoader(train_dataset, batch_size=32, shuffle=True)
-    val_dataloader = DataLoader(val_dataset, batch_size=32, shuffle=False)
+    pin_memory = torch.device(device).type == "cuda"
+    train_dataloader = DataLoader(
+        train_dataset, batch_size=128, shuffle=True,
+        pin_memory=pin_memory, num_workers=0
+    )
+    val_dataloader = DataLoader(
+        val_dataset, batch_size=128, shuffle=False,
+        pin_memory=pin_memory, num_workers=0
+    )
     
     optimizer = optim.Adam(model.parameters(), lr=1e-3)
     criterion = nn.MSELoss()
@@ -1361,7 +1637,7 @@ def train_address_oracle(model: AddressOracle, dataset: AddressDataset, epochs: 
     )
     
     model.to(device)
-    model.double()
+    model.float()
     
     if feature_weights is not None:
         feature_weights = feature_weights.to(device)
@@ -1375,7 +1651,8 @@ def train_address_oracle(model: AddressOracle, dataset: AddressDataset, epochs: 
         model.train()
         total_loss = 0
         for inputs, targets in train_dataloader:
-            inputs, targets = inputs.to(device).double(), targets.to(device).double()
+            inputs = inputs.to(device, non_blocking=pin_memory)
+            targets = targets.to(device, non_blocking=pin_memory)
             
             # Apply feature weighting to inputs
             if feature_weights is not None:
@@ -1401,7 +1678,8 @@ def train_address_oracle(model: AddressOracle, dataset: AddressDataset, epochs: 
         val_loss = 0.0
         with torch.no_grad():
             for inputs, targets in val_dataloader:
-                inputs, targets = inputs.to(device).double(), targets.to(device).double()
+                inputs = inputs.to(device, non_blocking=pin_memory)
+                targets = targets.to(device, non_blocking=pin_memory)
                 
                 if feature_weights is not None:
                     weighted_inputs = inputs * feature_weights.unsqueeze(0)
@@ -1441,11 +1719,15 @@ def train_address_oracle(model: AddressOracle, dataset: AddressDataset, epochs: 
     total_mae = 0.0
     total_target_abs = 0.0
     count = 0
-    full_dataloader = DataLoader(dataset, batch_size=32, shuffle=False)
+    full_dataloader = DataLoader(
+        dataset, batch_size=128, shuffle=False,
+        pin_memory=pin_memory, num_workers=0
+    )
     
     with torch.no_grad():
         for inputs, targets in full_dataloader:
-            inputs, targets = inputs.to(device).double(), targets.to(device).double()
+            inputs = inputs.to(device, non_blocking=pin_memory)
+            targets = targets.to(device, non_blocking=pin_memory)
             
             if feature_weights is not None:
                 weighted_inputs = inputs * feature_weights.unsqueeze(0)
@@ -1500,7 +1782,10 @@ def train_vaegan(model: VAEGAN, dataset: FuzzingDataset, epochs: int, writer: Su
                  batch_size: int = 32, learning_rate: float = 1e-3,
                  kl_weight: float = 0.001, device: str = "cpu"):
     
-    dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+    dataloader = DataLoader(
+        dataset, batch_size=batch_size, shuffle=True,
+        pin_memory=torch.device(device).type == "cuda", num_workers=0
+    )
     
     # Optimizers
     optimizer_encoder = optim.Adam(model.encoder.parameters(), lr=learning_rate)
@@ -1521,7 +1806,9 @@ def train_vaegan(model: VAEGAN, dataset: FuzzingDataset, epochs: int, writer: Su
         total_discriminator_loss = 0.0
 
         for batch_idx, (inputs, targets) in enumerate(dataloader):
-            inputs, targets = inputs.to(device), targets.to(device)
+            non_blocking = torch.device(device).type == "cuda"
+            inputs = inputs.to(device, non_blocking=non_blocking)
+            targets = targets.to(device, non_blocking=non_blocking)
 
             # --- Train Discriminator ---
             optimizer_discriminator.zero_grad()
@@ -1664,75 +1951,35 @@ def generate_suggestion(model: VAEGAN, input_features: torch.Tensor,
 
 if __name__ == "__main__":
     print("--- Testing ml_fuzzer_model.py ---")
+    from data_processor import load_and_process_data
 
-    # Dummy data for testing
-    dummy_fuzz_types = ["uaf", "overflow", "metadata_trigger"]
-    dummy_chain_types = ["ROP", "JOP", "DOP","VOP"] # New: Dummy chain types
-    dummy_max_payload_offset = 1024
-    dummy_max_trigger_offset = 512
-    dummy_trigger_offset_attempted = 128 # Example trigger offset for testing
-
-    # Test comprehensive dataset creation with pil_loader for PIL samples
-    print("\n--- Testing Comprehensive Dataset Creation ---")
-    test_viewers = ["png_consumer", "eog", "firefox"]
-    
-    # Try to find some PNG files for real image processing
-    import glob
-    image_paths = []
-    if PIL_AVAILABLE:
-        # Look for PNG files in common directories
-        search_paths = ["generated_image_samples/*.png", "test_images/*.png", "*.png"]
-        for pattern in search_paths:
-            found = glob.glob(pattern)
-            image_paths.extend(found[:5])  # Limit to 5 images for testing
-        
-        if image_paths:
-            print(f"Found {len(image_paths)} PNG files for real image processing with pil_loader")
-        else:
-            print("No PNG files found, will use synthetic features only")
-    
-    # Create comprehensive dataset
-    comprehensive_dataset = FuzzingDataset.create_comprehensive_dataset(
-        viewers=test_viewers,
-        fuzz_types=dummy_fuzz_types,
-        chain_types=dummy_chain_types,
-        max_payload_offset=dummy_max_payload_offset,
-        max_trigger_offset=dummy_max_trigger_offset,
-        elf_feature_size=50,
-        image_paths=image_paths if PIL_AVAILABLE else None
-    )
-    
-    print(f"Comprehensive dataset created with {len(comprehensive_dataset)} samples")
-    print(f"Input dimension: {comprehensive_dataset.input_dim}")
-    print(f"Output dimension: {comprehensive_dataset.output_dim}")
-
-    # Create some dummy FuzzingSample instances for backward compatibility testing
-    dummy_samples = [
-        FuzzingSample(
-            viewer_name="eog", fuzz_type="uaf", file_features=[0.5], payload_offset_attempted=100,
-            status_one_hot=[0,1,0,0,0], gdb_crash_features=[1,0,5,0,0], leaked_addresses_features=[1,2,0],
-            apport_crash_features=[0.1,0.2,0.3,0.4,5], success_label=0, elf_features=[0.0]*50,
-            chain_type_prediction="ROP",
-            trigger_offset_attempted=dummy_trigger_offset_attempted
-        ),
-        FuzzingSample(
-            viewer_name="firefox", fuzz_type="overflow", file_features=[1.2], payload_offset_attempted=250,
-            status_one_hot=[1,0,0,0,0], gdb_crash_features=[0,0,0,0,0], leaked_addresses_features=[0,0,0],
-            apport_crash_features=[0,0,0,0,0], success_label=1, elf_features=[0.0]*50,
-            chain_type_prediction="JOP",
-            trigger_offset_attempted=dummy_trigger_offset_attempted
-        ),
-        FuzzingSample(
-            viewer_name="eog", fuzz_type="metadata_trigger", file_features=[0.8], payload_offset_attempted=50,
-            status_one_hot=[0,0,1,0,0], gdb_crash_features=[0,1,3,0,0], leaked_addresses_features=[1,1,0],
-            apport_crash_features=[0.5,0.6,0.7,0.8,3], success_label=0, elf_features=[0.0]*50,
-            chain_type_prediction="ROP",
-            trigger_offset_attempted=dummy_trigger_offset_attempted
-        ),
+    real_data_dirs = [
+        path for path in ("fuzz_results_single", "samples/fuzz_results_single")
+        if os.path.isdir(path)
     ]
+    real_samples = load_and_process_data(real_data_dirs)
+    if not real_samples:
+        raise RuntimeError("No real fuzzing trajectory samples found for standalone training")
 
-    # Use comprehensive dataset for training instead of dummy samples
-    dataset = comprehensive_dataset
+    real_fuzz_types = sorted({sample.fuzz_type for sample in real_samples if sample.fuzz_type})
+    real_chain_types = sorted({
+        sample.chain_type_prediction
+        for sample in real_samples
+        if sample.chain_type_prediction
+    })
+    real_max_payload_offset = max(
+        1, max(sample.payload_offset_attempted for sample in real_samples)
+    )
+    real_max_trigger_offset = max(
+        1, max(sample.trigger_offset_attempted for sample in real_samples)
+    )
+    dataset = FuzzingDataset(
+        real_samples,
+        real_fuzz_types,
+        real_chain_types,
+        real_max_payload_offset,
+        real_max_trigger_offset,
+    )
 
     input_dim = dataset.input_dim
     output_dim = dataset.output_dim
@@ -1746,35 +1993,36 @@ if __name__ == "__main__":
     print(model)
 
     # Check for GPU
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = str(resolve_training_device())
     print(f"\nUsing device: {device}")
 
-    # Create a dummy TensorBoard writer
+    # Create a TensorBoard writer
     writer = SummaryWriter("runs/fuzzing_test")
 
     # Train the model
-    print("\nStarting VAEGAN training with dummy data...")
+    print("\nStarting VAEGAN training with real trajectory data...")
     train_vaegan(model, dataset, epochs=50, writer=writer, batch_size=1, device=device)
     print("Training complete.")
 
     # Test suggestion generation
     print("\nGenerating a suggestion:")
-    # Create a dummy input feature tensor for inference
-    # This should match the structure of x in FuzzingDataset.__getitem__
-    dummy_input_features = torch.tensor(
-        dummy_samples[0].file_features +
-        dummy_samples[0].status_one_hot +
-        dummy_samples[0].gdb_crash_features +
-        dummy_samples[0].leaked_addresses_features +
-        dummy_samples[0].apport_crash_features +
-        dummy_samples[0].elf_features + # New: Include elf_features
-        [dummy_samples[0].payload_offset_attempted / dummy_max_payload_offset,
-         dummy_samples[0].trigger_offset_attempted / dummy_max_trigger_offset], # Include trigger_offset
+    real_sample = real_samples[0]
+    real_input_features = torch.tensor(
+        real_sample.file_features +
+        real_sample.status_one_hot +
+        real_sample.gdb_crash_features +
+        real_sample.leaked_addresses_features +
+        real_sample.apport_crash_features +
+        real_sample.elf_features +
+        [real_sample.payload_offset_attempted / real_max_payload_offset,
+         real_sample.trigger_offset_attempted / real_max_trigger_offset],
         dtype=torch.float32
     )
     
-    suggestion,tensor = generate_suggestion(model, dummy_input_features, dummy_fuzz_types, dummy_chain_types, # Pass chain_types
-                                     dummy_max_payload_offset, dummy_max_trigger_offset, device=device)
+    suggestion,tensor = generate_suggestion(
+        model, real_input_features, real_fuzz_types, real_chain_types,
+        real_max_payload_offset, real_max_trigger_offset, device=device
+    )
     print(f"\n Debug : Generated Instrumentation Suggestion:{suggestion}\n\n")
     #check for attribute fuzz_type_prediction 
     
@@ -1797,17 +2045,17 @@ if __name__ == "__main__":
     # LIME needs a training dataset to understand feature distributions
     train_data_np = np.array([item[0].cpu().numpy() for item in dataset])
     feature_names = [
-        f"file_feature_{i}" for i in range(len(dummy_samples[0].file_features))
+        f"file_feature_{i}" for i in range(len(real_sample.file_features))
     ] + [
-        f"status_one_hot_{i}" for i in range(len(dummy_samples[0].status_one_hot))
+        f"status_one_hot_{i}" for i in range(len(real_sample.status_one_hot))
     ] + [
-        f"gdb_crash_feature_{i}" for i in range(len(dummy_samples[0].gdb_crash_features))
+        f"gdb_crash_feature_{i}" for i in range(len(real_sample.gdb_crash_features))
     ] + [
-        f"leaked_addr_feature_{i}" for i in range(len(dummy_samples[0].leaked_addresses_features))
+        f"leaked_addr_feature_{i}" for i in range(len(real_sample.leaked_addresses_features))
     ] + [
-        f"apport_crash_feature_{i}" for i in range(len(dummy_samples[0].apport_crash_features))
+        f"apport_crash_feature_{i}" for i in range(len(real_sample.apport_crash_features))
     ] + [
-        f"elf_feature_{i}" for i in range(len(dummy_samples[0].elf_features))
+        f"elf_feature_{i}" for i in range(len(real_sample.elf_features))
     ] + [
         "normalized_payload_offset", "normalized_trigger_offset"
     ]
@@ -1816,7 +2064,7 @@ if __name__ == "__main__":
     explainer_fuzz_type = LimeTabularExplainer(
         training_data=train_data_np,
         feature_names=feature_names,
-        class_names=dummy_fuzz_types,
+        class_names=real_fuzz_types,
         mode='classification' # Since we are explaining fuzz_type prediction
     )
 
@@ -1824,7 +2072,7 @@ if __name__ == "__main__":
     explainer_chain_type = LimeTabularExplainer(
         training_data=train_data_np,
         feature_names=feature_names,
-        class_names=dummy_chain_types,
+        class_names=real_chain_types,
         mode='classification' # Since we are explaining chain_type prediction
     )
 
@@ -1834,18 +2082,17 @@ if __name__ == "__main__":
         inputs_tensor = torch.tensor(inputs_np, dtype=torch.float32).to(device)
         with torch.no_grad():
             reconstructed_x, _, _, _ = model(inputs_tensor)
-        fuzz_type_probs = reconstructed_x[:, :len(dummy_fuzz_types)]
+        fuzz_type_probs = reconstructed_x[:, :len(real_fuzz_types)]
         return fuzz_type_probs.detach().cpu().numpy()
 
     def predict_chain_type_proba(inputs_np):
         inputs_tensor = torch.tensor(inputs_np, dtype=torch.float32).to(device)
         with torch.no_grad():
             reconstructed_x, _, _, _ = model(inputs_tensor)
-        chain_type_probs = reconstructed_x[:, len(dummy_fuzz_types) : len(dummy_fuzz_types) + len(dummy_chain_types)]
+        chain_type_probs = reconstructed_x[:, len(real_fuzz_types) : len(real_fuzz_types) + len(real_chain_types)]
         return chain_type_probs.detach().cpu().numpy()
 
-    # Choose a sample to explain (e.g., the first dummy sample)
-    instance_to_explain = dummy_input_features.cpu().numpy()
+    instance_to_explain = real_input_features.cpu().numpy()
 
     # Explain the instance for fuzz_type
     explanation_fuzz_type = explainer_fuzz_type.explain_instance(
@@ -1855,7 +2102,7 @@ if __name__ == "__main__":
         num_samples=1000
     )
 
-    print("\nLIME Explanation for Fuzz Type Prediction (first dummy sample):")
+    print("\nLIME Explanation for Fuzz Type Prediction (first real sample):")
     for feature, weight in explanation_fuzz_type.as_list():
         print(f"  {feature}: {weight:.4f}")
 
@@ -1867,36 +2114,20 @@ if __name__ == "__main__":
         num_samples=1000
     )
 
-    print("\nLIME Explanation for Chain Type Prediction (first dummy sample):")
+    print("\nLIME Explanation for Chain Type Prediction (first real sample):")
     for feature, weight in explanation_chain_type.as_list():
         print(f"  {feature}: {weight:.4f}")
 
     # You can also save the explanation as an HTML file
-    # explanation_fuzz_type.save_to_file('lime_explanation_fuzz_type.html')
-    # explanation_chain_type.save_to_file('lime_explanation_chain_type.html')
-    print("\nLIME explanations generated. You can uncomment `explanation.save_to_file` to save as HTML.")
-
-    # --- Test AddressOracle ---
-    print("\n--- Testing AddressOracle ---")
-    dummy_viewers = ["eog", "firefox"]
-    dummy_gadget_names = ["pop_x0_x1_ret", "ldr_x0_x1_br_x0", "vop_ldr_str_q0_ret"]
-    dummy_address_samples = [
-        AddressSample(
-            features=[0.1, 0.5, 0.2, 0.3, 0.1, 0.05] + [0.0]*50 + [1, 0],
-            addresses=[0x1000, 0x1010, 0x1020]
-        ),
-        AddressSample(
-            features=[0.2, 0.6, 0.3, 0.4, 0.15, 0.08] + [0.1]*50 + [0, 1],
-            addresses=[0x1200, 0x1210, 0x1220]
-        )
-    ]
-    address_dataset = AddressDataset(dummy_address_samples)
-    oracle = AddressOracle(address_dataset.input_dim, address_dataset.output_dim)
-    accuracy = train_address_oracle(oracle, address_dataset, epochs=50, device=device)
-    print(f"AddressOracle Accuracy: {accuracy:.4f}")
-    if accuracy > 0.95:
-        predicted = predict_addresses(oracle, dummy_address_samples[0].features, device=device)
-        print(f"Predicted addresses: {predicted}")
-    else:
-        print("Oracle not accurate enough, skipping prediction.")
+    try:
+        explanation_fuzz_type.save_to_file('lime_explanation_fuzz_type.html')
+        explanation_chain_type.save_to_file('lime_explanation_chain_type.html')
+        print("\nLIME explanations saved as HTML files.")
+    except Exception as e:
+        print(f"\nFailed to save LIME explanations as HTML: {e}")
+        print("You can uncomment `explanation.save_to_file` to save as HTML if needed.")
+        
+    # AddressOracle requires observed gadget addresses. The repository trajectory
+    # does not contain them, so fabricated samples are intentionally not used.
+    print("\n--- AddressOracle skipped: no real observed gadget-address labels ---")
 

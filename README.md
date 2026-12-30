@@ -28,6 +28,12 @@ This directory contains the implementation of the VAEGAN-based intelligent fuzze
 -   `crash_monitor.py`: Monitors system logs (e.g., Apport) for crash reports and parses them.
 -   `png_consumer.c`: A vulnerable PNG viewer used as a target for fuzzing and for leaking addresses to aid in exploit development.
 -   `png_instrumentation.so.c` : create a shared object to help with the viewer training / oracle predictions
+
+ELF-derived model features include direct/transitive `DT_NEEDED` dependencies for target
+executables/shared objects. Set `PLATFORM_ELF` (or `FUZZER_PLATFORM_ELF`) to an existing
+platform ELF to add that ELF as a cross-platform projection prior. Trained PyTorch `.pth`
+files are accompanied by a same-basename `.json` metadata sidecar containing model
+parameters and tensor sizes; loaders validate available sidecars before instantiation.
 -    `run_fuzzer_setup.py` :  prepares the environment for the fuzzing.
 -    `lime_explainer.py` : create explanation diagrams on the features responsible for successful predictions by the models.
 ## 

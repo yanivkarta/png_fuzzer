@@ -5,6 +5,8 @@ import pandas as pd
 import subprocess
 import re
 import math
+import sys
+import glob
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 import logging
@@ -42,6 +44,80 @@ class InstrumentationSuggestion:
     vop_recommended: bool = False  # New: VOP gadget recommendation
 
 ELF_FEATURE_VECTOR_SIZE = 50  # Fixed size for ELF feature vector
+_input_file_resolution_cache: Dict[str, str] = {}
+
+
+def resolve_python_executable() -> str:
+    """Return the active Python executable, preserving a virtualenv symlink."""
+    candidates = [
+        sys.executable,
+        os.path.expanduser("~/.venv/bin/python"),
+        os.path.expanduser("~/.venv/bin/python3"),
+        os.path.expanduser("~/nvenv/bin/python"),
+        os.path.expanduser("~/nvenv/bin/python3"),
+        shutil.which("python3"),
+        shutil.which("python"),
+    ]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return os.path.abspath(candidate)
+    return sys.executable
+
+
+def resolve_input_file_path(file_path: str, trajectory_path: str,
+                            viewer_name: str = "") -> str:
+    """Resolve a trajectory original_file value against common repository locations."""
+    if not file_path or file_path.lower() in ("nan", "none", "null"):
+        return ""
+    if os.path.isabs(file_path) and os.path.isfile(file_path):
+        return os.path.abspath(file_path)
+
+    cache_key = os.path.abspath(trajectory_path) + "\x1f" + viewer_name + "\x1f" + file_path
+    if cache_key in _input_file_resolution_cache:
+        return _input_file_resolution_cache[cache_key]
+
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+    trajectory_dir = os.path.dirname(os.path.abspath(trajectory_path))
+    basename = os.path.basename(file_path)
+    candidates = [
+        os.path.abspath(file_path),
+        os.path.join(trajectory_dir, file_path),
+        os.path.join(os.path.dirname(trajectory_dir), file_path),
+        os.path.join(repo_dir, file_path),
+        os.path.join(repo_dir, "samples", basename),
+        os.path.join(os.path.dirname(trajectory_dir), basename),
+        os.path.join(trajectory_dir, basename),
+        os.path.join(trajectory_dir, viewer_name, file_path),
+        os.path.join(trajectory_dir, viewer_name, basename),
+    ]
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            resolved = os.path.abspath(candidate)
+            _input_file_resolution_cache[cache_key] = resolved
+            return resolved
+
+    prefix_patterns = [
+        os.path.join(trajectory_dir, viewer_name, basename + "*"),
+        os.path.join(trajectory_dir, "**", basename + "*"),
+        os.path.join(repo_dir, "**", basename + "*"),
+    ]
+    for pattern in prefix_patterns:
+        for candidate in glob.glob(pattern, recursive=True):
+            if not os.path.isfile(candidate):
+                continue
+            try:
+                with open(candidate, "rb") as handle:
+                    if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+                        continue
+            except OSError:
+                continue
+            resolved = os.path.abspath(candidate)
+            _input_file_resolution_cache[cache_key] = resolved
+            return resolved
+
+    _input_file_resolution_cache[cache_key] = ""
+    return ""
+
 
 def resolve_viewer_path(viewer_name: str) -> str:
     """Resolve viewer name to full path for ELF feature extraction."""
@@ -49,19 +125,51 @@ def resolve_viewer_path(viewer_name: str) -> str:
         return ""
 
     viewer_name = viewer_name.strip()
+    media_suffixes = (
+        ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff", ".tif",
+        ".avif", ".heic", ".heif", ".svg",
+    )
+    if viewer_name.lower().endswith(media_suffixes):
+        logger.warning(
+            f"Viewer name '{viewer_name}' looks like a target media file; "
+            "refusing to use it as an ELF executable"
+        )
+        return ""
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+    python_candidates = [
+        sys.executable,
+        os.path.expanduser("~/.venv/bin/python"),
+        os.path.expanduser("~/.venv/bin/python3"),
+        os.path.expanduser("~/nvenv/bin/python3"),
+        os.path.expanduser("~/nvenv/bin/python"),
+        shutil.which("python3"),
+        shutil.which("python"),
+    ]
     known_paths = {
-        "eog": "/usr/bin/eog",
-        "firefox": "/snap/bin/firefox",
-        "png_consumer": "/home/kardon/auto_rlhf/png_consumer",
-        "PIL": "/home/kardon/nvenv/bin/python3",
-        "python3": "/home/kardon/nvenv/bin/python3",
+        "eog": ["/usr/bin/eog"],
+        "firefox": [
+            "/snap/firefox/current/usr/lib/firefox/firefox",
+            "/snap/bin/firefox",
+            "/usr/bin/firefox",
+        ],
+        "png_consumer": [
+            os.path.join(repo_dir, "png_consumer"),
+            os.path.abspath("png_consumer"),
+            "/home/kardon/auto_rlhf/png_consumer",
+        ],
+        "PIL": python_candidates,
+        "python3": python_candidates,
+        "python": python_candidates,
     }
 
     if viewer_name in known_paths:
-        resolved = os.path.realpath(known_paths[viewer_name])
-        if os.path.exists(resolved):
-            return resolved
-        logger.warning(f"Resolved path for viewer '{viewer_name}' does not exist: {resolved}")
+        for candidate in known_paths[viewer_name]:
+            if not candidate:
+                continue
+            resolved = os.path.realpath(candidate)
+            if os.path.isfile(resolved):
+                return resolved
+        logger.warning(f"No existing executable found for viewer '{viewer_name}'")
 
     # Try to resolve a binary on PATH if the viewer name is not a known alias
     which_path = shutil.which(viewer_name)
@@ -110,7 +218,7 @@ def _symbol_name_entropy(symbol_names: List[str]) -> float:
     return entropy
 
 
-def _extract_elf_features(elf_path: str) -> List[float]:
+def _extract_elf_features_single(elf_path: str) -> List[float]:
     """
     Extracts numerical features from an ELF binary using readelf.
     Returns a fixed-size list of floats.
@@ -280,6 +388,124 @@ def _extract_elf_features(elf_path: str) -> List[float]:
         return [0.0] * ELF_FEATURE_VECTOR_SIZE
     
     return features
+
+
+def _resolve_needed_library(library_name: str, root_path: str) -> str:
+    candidates = [os.path.join(os.path.dirname(root_path), library_name)]
+    candidates.extend([
+        os.path.join(directory, library_name)
+        for directory in (
+            "/lib", "/lib64", "/usr/lib", "/usr/lib64",
+            "/usr/local/lib", "/snap/lib",
+        )
+    ])
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return os.path.realpath(candidate)
+
+    try:
+        dynamic_output = subprocess.run(
+            ["readelf", "-d", root_path],
+            capture_output=True, text=True, timeout=5
+        )
+        if dynamic_output.returncode == 0:
+            rpaths = re.findall(r"\((?:RPATH|RUNPATH)\).*?\[(.+?)\]", dynamic_output.stdout)
+            origin = os.path.dirname(root_path)
+            for rpath in rpaths:
+                for directory in rpath.split(":"):
+                    expanded = directory.replace("${ORIGIN}", origin).replace("$ORIGIN", origin)
+                    candidate = os.path.join(expanded, library_name)
+                    if os.path.isfile(candidate):
+                        return os.path.realpath(candidate)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+    try:
+        output = subprocess.run(
+            ["ldconfig", "-p"], capture_output=True, text=True, timeout=5
+        )
+        if output.returncode == 0:
+            for line in output.stdout.splitlines():
+                if "=> " in line:
+                    name, resolved = (part.strip() for part in line.rsplit("=>", 1))
+                    if name.split()[0] == library_name and os.path.isfile(resolved):
+                        return os.path.realpath(resolved)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return ""
+
+
+def _needed_libraries(elf_path: str) -> List[str]:
+    try:
+        output = subprocess.run(
+            ["readelf", "-d", elf_path],
+            capture_output=True, text=True, timeout=5
+        )
+        if output.returncode != 0:
+            return []
+        return re.findall(r"\(NEEDED\).*?\[(.+?)\]", output.stdout)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+
+def _extract_elf_features(elf_path: str, include_dependencies: bool = True,
+                          platform_elf: Optional[str] = None) -> List[float]:
+    """
+    Extract target ELF features, optionally aggregating direct/transitive DT_NEEDED ELF data.
+
+    PLATFORM_ELF/FUZZER_PLATFORM_ELF may identify a platform binary whose features are
+    used as a small prior for cross-platform target projection.
+    """
+    resolved = os.path.realpath(elf_path) if elf_path else ""
+    if not resolved or not os.path.isfile(resolved):
+        return [0.0] * ELF_FEATURE_VECTOR_SIZE
+
+    try:
+        with open(resolved, "rb") as handle:
+            elf_magic = handle.read(4)
+    except OSError:
+        return [0.0] * ELF_FEATURE_VECTOR_SIZE
+
+    if elf_magic != b"\x7fELF":
+        logger.warning(
+            f"Refusing ELF extraction from non-ELF target '{resolved}'. "
+            "Pass the viewer executable, not its media parameter."
+        )
+        return [0.0] * ELF_FEATURE_VECTOR_SIZE
+
+    target = _extract_elf_features_single(resolved)
+
+    if include_dependencies:
+        dependencies = []
+        pending = [resolved] if os.path.isfile(resolved) else []
+        seen = {resolved}
+        while pending and len(dependencies) < 64:
+            current = pending.pop(0)
+            for needed in _needed_libraries(current):
+                dependency = _resolve_needed_library(needed, current)
+                if dependency and dependency not in seen:
+                    seen.add(dependency)
+                    dependency_features = _extract_elf_features_single(dependency)
+                    dependencies.append(dependency_features)
+                    pending.append(dependency)
+
+        if dependencies:
+            target = [
+                0.65 * target[index] +
+                0.35 * (sum(features[index] for features in dependencies) / len(dependencies))
+                for index in range(ELF_FEATURE_VECTOR_SIZE)
+            ]
+
+    platform_path = platform_elf or os.environ.get("PLATFORM_ELF") or os.environ.get("FUZZER_PLATFORM_ELF")
+    if platform_path and os.path.isfile(platform_path):
+        platform_features = _extract_elf_features_single(os.path.realpath(platform_path))
+        if any(target) or any(platform_features):
+            target = [
+                0.85 * target[index] + 0.15 * platform_features[index]
+                for index in range(ELF_FEATURE_VECTOR_SIZE)
+            ]
+
+    return target
 
 def _extract_file_features(file_path: str) -> List[float]:
     """
@@ -518,16 +744,28 @@ def load_and_process_data(data_dirs: List[str]) -> List[FuzzingSample]:
                 viewer_name = str(row.get('viewer', 'unknown'))
                 fuzz_type = str(row.get('fuzz_type', 'generic_viewer'))
                 file_path = str(row.get('original_file', ''))
+                resolved_file_path = resolve_input_file_path(
+                    file_path, trajectory_path, viewer_name
+                )
                 viewer_path = resolve_viewer_path(viewer_name)
                 
                 
                 # Extract or compute file features
-                if file_path and os.path.exists(file_path):
-                    file_features = _extract_file_features(file_path)
+                if resolved_file_path:
+                    file_features = _extract_file_features(resolved_file_path)
                 else:
                     file_features = [0.0] * 10
-                if file_features == [0.0] * 10:
-                    logger.warning(f"File features could not be extracted for {file_path}. Using default zeros.") 
+                missing_value_reference = file_path.strip().lower() in (
+                    "", "nan", "none", "null"
+                )
+                if (
+                    file_features == [0.0] * 10
+                    and not missing_value_reference
+                ):
+                    logger.warning(
+                        f"File features could not be extracted for {file_path} "
+                        f"(resolved: {resolved_file_path or 'not found'}). Using default zeros."
+                    )
 
                 # Status one-hot encoding
                 status = str(row.get('status', 'FAILED')).upper()
