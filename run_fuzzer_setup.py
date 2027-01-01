@@ -517,6 +517,14 @@ def _collect_address_samples_from_debug_files(data_dirs: List[str],
         "pop_x0_x1_ret": ("pop_x0_x1_ret", "gadget_pop_x0_x1_ret"),
         "ldr_x0_x1_br_x0": ("gadget_ldr_x0_x1_br_x0", "ldr_x0_x1_br_x0"),
         "vop_ldr_str_q0": ("gadget_vop_ldr_str_q0", "vop_ldr_str_q0"),
+        "gadget_vop_fmov": ("gadget_vop_fmov",),
+        "gadget_vop_ldr_str_q0": ("gadget_vop_ldr_str_q0",),
+        "vop_ldr_str_d0": ("vop_ldr_str_d0",),
+        "vop_fmov_x0_d0": ("vop_fmov_x0_d0",),
+        "vop_fmov_d0_x1": ("vop_fmov_d0_x1",),
+        "vop_dup_q0_x1": ("vop_dup_q0_x1",),
+        "vop_str_q0_sp": ("vop_str_q0_sp",),
+        "vop_ldr_q0_sp": ("vop_ldr_q0_sp",),
     }
     for debug_path in sorted(set(debug_paths)):
         try:
@@ -634,7 +642,7 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
             "old_test_data_dir"
         ]
 
-    viewer_names = ["eog", "firefox", "png_consumer", "PIL"]
+    viewer_names = ["eog", "firefox", "png_consumer", "PIL", "chrome"]
     try:
         existed_dirs = [d for d in data_dirs if os.path.exists(d)]
         if existed_dirs:
@@ -675,7 +683,10 @@ def check_and_train_address_oracle_model(epochs: int = 2000, data_dirs: Optional
     gadget_names = [
         "pop_x0_x1_ret", "ldr_x0_x1_br_x0", "vop_ldr_str_q0",
         "pacia_x30", "autia_x30", "ldraa_x0_x1",
-        "blraa_x0", "vop_ldr_d0_x1", "vop_str_d0_x0"
+        "blraa_x0", "vop_ldr_d0_x1", "vop_str_d0_x0",
+        "gadget_vop_fmov", "gadget_vop_ldr_str_q0",
+        "vop_ldr_str_d0", "vop_fmov_x0_d0", "vop_fmov_d0_x1",
+        "vop_dup_q0_x1", "vop_str_q0_sp", "vop_ldr_q0_sp",
     ]
 
     try:

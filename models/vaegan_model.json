@@ -1,0 +1,104 @@
+{
+  "format_version": 1,
+  "meta_parameters": {
+    "chain_types": [
+      "ROP"
+    ],
+    "fuzz_types": [
+      "metadata_trigger_VOP",
+      "aggressive_viewer",
+      "uaf_DOP",
+      "generic_viewer",
+      "uaf",
+      "overflow_DOP",
+      "optimization_bypass",
+      "metadata_trigger",
+      "double_free",
+      "overflow_VOP",
+      "double_free_VOP",
+      "metadata_trigger_DOP",
+      "overflow",
+      "double_free_DOP",
+      "overflow_sanity",
+      "uaf_VOP"
+    ],
+    "input_dim": 80,
+    "latent_dim": 64,
+    "max_payload_offset": 32,
+    "max_trigger_offset": 1,
+    "model_type": "VAEGAN",
+    "output_dim": 19
+  },
+  "tensor_sizes": {
+    "decoder.fc1.bias": [
+      256
+    ],
+    "decoder.fc1.weight": [
+      256,
+      64
+    ],
+    "decoder.fc2.bias": [
+      512
+    ],
+    "decoder.fc2.weight": [
+      512,
+      256
+    ],
+    "decoder.fc3.bias": [
+      19
+    ],
+    "decoder.fc3.weight": [
+      19,
+      512
+    ],
+    "discriminator.fc1.bias": [
+      512
+    ],
+    "discriminator.fc1.weight": [
+      512,
+      19
+    ],
+    "discriminator.fc2.bias": [
+      256
+    ],
+    "discriminator.fc2.weight": [
+      256,
+      512
+    ],
+    "discriminator.fc3.bias": [
+      1
+    ],
+    "discriminator.fc3.weight": [
+      1,
+      256
+    ],
+    "encoder.fc1.bias": [
+      512
+    ],
+    "encoder.fc1.weight": [
+      512,
+      80
+    ],
+    "encoder.fc2.bias": [
+      256
+    ],
+    "encoder.fc2.weight": [
+      256,
+      512
+    ],
+    "encoder.fc_logvar.bias": [
+      64
+    ],
+    "encoder.fc_logvar.weight": [
+      64,
+      256
+    ],
+    "encoder.fc_mu.bias": [
+      64
+    ],
+    "encoder.fc_mu.weight": [
+      64,
+      256
+    ]
+  }
+}

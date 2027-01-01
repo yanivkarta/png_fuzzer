@@ -152,6 +152,15 @@ def resolve_viewer_path(viewer_name: str) -> str:
             "/snap/bin/firefox",
             "/usr/bin/firefox",
         ],
+        "chrome": [
+            "/opt/google/chrome/chrome",
+            "/usr/bin/google-chrome-stable",
+            "/usr/bin/google-chrome",
+        ],
+        "chromium": [
+            "/usr/bin/chromium",
+            "/usr/bin/chromium-browser",
+        ],
         "png_consumer": [
             os.path.join(repo_dir, "png_consumer"),
             os.path.abspath("png_consumer"),

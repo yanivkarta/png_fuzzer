@@ -1152,6 +1152,14 @@ def collect_address_samples_from_viewer_elves(viewers: List[str],
                     (r"\tblraa\s+x0\b", None),
                     (r"\bldr\s+d0,\s+\[x1\]", None),
                     (r"\bstr\s+d0,\s+\[x0\]", None),
+                    (r"\bfmov\s+d0,\s+x1\b", r"\bstr\s+d0,\s+\[x0\]"),
+                    (r"\bldr\s+q0,\s+\[x1\]", r"\bstr\s+q0,\s+\[x0\]"),
+                    (r"\bldr\s+d0,\s+\[x1\]", r"\bstr\s+d0,\s+\[x0\]"),
+                    (r"\bfmov\s+x0,\s+d0\b", None),
+                    (r"\bfmov\s+d0,\s+x1\b", None),
+                    (r"\bdup\s+q0,\s+x1\b", None),
+                    (r"\bstr\s+q0,\s+\[sp", None),
+                    (r"\bldr\s+q0,\s+\[sp", None),
                 ]
                 gadget_addresses = []
                 try:
@@ -1494,7 +1502,10 @@ def convert_deltas_to_absolute_addresses(predicted_deltas: torch.Tensor, base_ad
     gadget_names = [
         "pop_x0_x1_ret", "ldr_x0_x1_br_x0", "vop_ldr_str_q0",
         "pacia_x30", "autia_x30", "ldraa_x0_x1",
-        "blraa_x0", "vop_ldr_d0_x1", "vop_str_d0_x0"
+        "blraa_x0", "vop_ldr_d0_x1", "vop_str_d0_x0",
+        "gadget_vop_fmov", "gadget_vop_ldr_str_q0",
+        "vop_ldr_str_d0", "vop_fmov_x0_d0", "vop_fmov_d0_x1",
+        "vop_dup_q0_x1", "vop_str_q0_sp", "vop_ldr_q0_sp",
     ]
     
     addresses = {}
